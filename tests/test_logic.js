@@ -128,7 +128,7 @@ test("commands get to the shell as they were typed", () => {
     const tricky = `printf '%s' "it's $((1+1)) \\\\ ok"`;
     const out = execFileSync("sh", ["-c", "sh -c " + L.shellQuote(tricky)], { encoding: "utf8" });
     assert.strictEqual(out, execFileSync("sh", ["-c", tricky], { encoding: "utf8" }));
-    const file = path.join(require("os").tmpdir(), "blackbird-test-" + process.pid);
+    const file = path.join(require("os").tmpdir(), "moissanite-test-" + process.pid);
     const start = Date.now();
     execFileSync("sh", ["-c", L.detached(`sleep 1; echo "it's done" > ${file}`)]);
     assert.ok(Date.now() - start < 900, "it has to return at once");
@@ -147,7 +147,7 @@ test("t: and : are commands, everything else a search", () => {
 
 test("a command reaches the terminal as it was typed", () => {
     const os = require("os");
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blackbird-term-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "moissanite-term-"));
     // A terminal that takes -e like Konsole, and records what it was given
     const term = path.join(dir, "my term");
     fs.writeFileSync(term, '#!/bin/sh\n[ "$1" = "--flag" ] && shift\n[ "$1" = "-e" ] || exit 9\nshift\n"$@" < /dev/null > "$(dirname "$0")/screen"\n');

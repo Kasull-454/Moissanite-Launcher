@@ -90,7 +90,7 @@ PlasmaCore.Dialog {
 
     Component.onCompleted: {
         try {
-            blur = Qt.createQmlObject("import org.moissanite.blackbird.private\nBlurBehind {}", window, "BlurBehind");
+            blur = Qt.createQmlObject("import org.moissanite.launcher.private\nBlurBehind {}", window, "BlurBehind");
         } catch (error) {
             return;
         }

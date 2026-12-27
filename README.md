@@ -1,4 +1,4 @@
-# BlackBird Launcher
+# Moissanite Launcher
 
 > [!WARNING]
 > **AI slop, for personal use.** Almost all of the code was written by an AI model, following my
@@ -7,6 +7,8 @@
 > own risk. It is not the original project: for FairyWren App Menu's issues, go to that one, not this.
 
 A search-first application launcher for KDE Plasma 6, made for Moissanite.
+
+Until version 0.2 it was called BlackBird Launcher, with the id `org.moissanite.blackbird.launcher`. A launcher added with that id has to be swapped for the new one (right-click → **Show Alternatives…**); its favorites stay.
 
 It starts from [FairyWren App Menu](https://gitlab.com/FreshDoctor/fairywren-app-menu) by FreshDoctor (GPL-3.0-or-later), itself based on [Tahoe Launcher](https://github.com/EliverLara/TahoeLauncher). The way its window is opened as a Plasma dialog of its own and its Kicker models come from there, and `ActionMenu.qml` and `tools.js` are its files. The search commands and the icon movements come from [AppGrid](https://github.com/xarbit/plasma6-applet-appgrid) by xarbit (GPL-2.0-or-later). The custom actions follow the idea of [kMenu](https://github.com/51n7/kMenu) by 51n7 (text, icon and command); none of its code is used. License: GPL-3.0-or-later.
 
@@ -27,7 +29,7 @@ It starts from [FairyWren App Menu](https://gitlab.com/FreshDoctor/fairywren-app
 
 ## Install
 
-**With the plugin** (for the blur), as a package. `packaging/blackbird-launcher.spec` builds the RPM (for COPR too), or by hand:
+**With the plugin** (for the blur), as a package. `packaging/moissanite-launcher.spec` builds the RPM (for COPR too), or by hand:
 
 ```bash
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
@@ -42,12 +44,12 @@ It needs CMake, extra-cmake-modules, a C++ compiler and the development files of
 **Without it**, QML only:
 
 ```bash
-kpackagetool6 -t Plasma/Applet -i BlackBird-Launcher
+kpackagetool6 -t Plasma/Applet -i Moissanite-Launcher
 ```
 
 To update, use `-u` instead of `-i`. After either one, restart Plasma (it caches QML): `systemctl --user restart plasma-plasmashell`. A copy installed with kpackagetool6 (in `~/.local`) comes before the package's.
 
-Then right-click the launcher in the panel → **Show Alternatives…** → **BlackBird Launcher**.
+Then right-click the launcher in the panel → **Show Alternatives…** → **Moissanite Launcher**.
 
 ## Keyboard
 

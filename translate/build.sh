@@ -10,5 +10,5 @@ xgettext --from-code=UTF-8 -C --kde -ci18n -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 -ki
 rm translate/files.txt
 python3 translate/make_it.py
 mkdir -p contents/locale/it/LC_MESSAGES
-msgfmt --check -o contents/locale/it/LC_MESSAGES/plasma_applet_org.moissanite.blackbird.launcher.mo translate/it.po
-echo "Built contents/locale/it/LC_MESSAGES/plasma_applet_org.moissanite.blackbird.launcher.mo"
+msgfmt --check -o contents/locale/it/LC_MESSAGES/plasma_applet_org.moissanite.launcher.mo translate/it.po
+echo "Built contents/locale/it/LC_MESSAGES/plasma_applet_org.moissanite.launcher.mo"

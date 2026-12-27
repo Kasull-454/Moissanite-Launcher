@@ -9,10 +9,10 @@
         "Description": "A search-first application launcher with favorites, folders and custom quick actions",
         "Description[it]": "Un lanciatore che parte dalla ricerca, con preferiti, cartelle e azioni rapide personalizzabili",
         "Icon": "start-here-kde-symbolic",
-        "Id": "org.moissanite.blackbird.launcher",
+        "Id": "org.moissanite.launcher",
         "License": "GPL-3.0-or-later",
-        "Name": "BlackBird Launcher",
-        "Version": "0.2.0"
+        "Name": "Moissanite Launcher",
+        "Version": "0.3.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]

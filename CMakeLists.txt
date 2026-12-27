@@ -1,7 +1,7 @@
 # The plasmoid, and the QML plugin that blurs what is behind the menu.
 # Without the plugin (kpackagetool6 alone) the menu works the same, unblurred.
 cmake_minimum_required(VERSION 3.22)
-project(blackbird-launcher VERSION 0.2.0 LANGUAGES CXX)
+project(moissanite-launcher VERSION 0.3.0 LANGUAGES CXX)
 
 find_package(ECM 6.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
@@ -16,6 +16,6 @@ find_package(KF6WindowSystem 6.0 REQUIRED)
 
 add_subdirectory(plugin)
 
-set(PLASMOID_DIR ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.moissanite.blackbird.launcher)
+set(PLASMOID_DIR ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.moissanite.launcher)
 install(FILES metadata.json DESTINATION ${PLASMOID_DIR})
 install(DIRECTORY contents DESTINATION ${PLASMOID_DIR})

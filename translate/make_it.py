@@ -162,7 +162,7 @@ pot = (here / "template.pot").read_text(encoding="utf-8")
 blocks = pot.split("\n\n")
 out = ['''msgid ""
 msgstr ""
-"Project-Id-Version: org.moissanite.blackbird.launcher\\n"
+"Project-Id-Version: org.moissanite.launcher\\n"
 "Language: it\\n"
 "MIME-Version: 1.0\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"

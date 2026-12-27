@@ -395,7 +395,8 @@ PlasmoidItem {
     ]
 
     Component.onCompleted: {
-        // Favorites are the same in all launchers; the id is only for their order
+        // Favorites are the same in all launchers; the id is only for their order.
+        // It keeps the launcher's old name (BlackBird), so the order survives the rename.
         favorites.initForClient("org.moissanite.blackbird.launcher.favorites.instance-" + Plasmoid.id);
         rootModel.refresh();
         readApps();

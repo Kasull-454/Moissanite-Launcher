@@ -11,7 +11,7 @@ ConfigPage {
     // Whether the plugin that blurs behind the menu is installed
     readonly property bool canBlur: {
         try {
-            Qt.createQmlObject("import org.moissanite.blackbird.private\nBlurBehind {}", page, "BlurProbe").destroy();
+            Qt.createQmlObject("import org.moissanite.launcher.private\nBlurBehind {}", page, "BlurProbe").destroy();
             return true;
         } catch (error) {
             return false;
