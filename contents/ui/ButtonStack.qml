@@ -11,6 +11,9 @@ Item {
     // Rows to make room for: the same number on both sides keeps the dividers level
     property int slots: repeater.count
     property int dividerWidth: width
+    // Off: just the rows, for a stack that goes on from the one above it
+    property bool showDivider: true
+    readonly property int dividerSpace: showDivider ? 1 + Metrics.rowSpacing : 0
 
     function buttonAt(index) {
         return repeater.itemAt(index);
@@ -19,10 +22,11 @@ Item {
     readonly property int count: repeater.count
 
     visible: slots > 0
-    height: slots > 0 ? 1 + Metrics.rowSpacing + slots * Metrics.rowHeight
+    height: slots > 0 ? dividerSpace + slots * Metrics.rowHeight
         + (slots - 1) * Metrics.rowSpacing + Metrics.stackPadding : 0
 
     Rectangle {
+        visible: stack.showDivider
         anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         width: stack.dividerWidth
@@ -32,7 +36,7 @@ Item {
 
     Column {
         anchors.fill: parent
-        anchors.topMargin: 1 + Metrics.rowSpacing
+        anchors.topMargin: stack.dividerSpace
         spacing: Metrics.rowSpacing
 
         Repeater {

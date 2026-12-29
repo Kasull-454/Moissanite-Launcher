@@ -36,7 +36,8 @@ FocusScope {
         for (const entry of Logic.categoryEntries(Plasmoid.configuration.categoryEntries)) {
             if (entry.id === "categories") {
                 if (launcher.categories.length) {
-                    list.push({ divider: true });
+                    // It grows with the free height: the categories and what follows them sit at the bottom
+                    list.push({ divider: true, spacer: true });
                     for (const category of launcher.categories) {
                         list.push({ key: "cat:" + category.name, name: category.name, icon: category.icon, ids: category.ids });
                     }

@@ -25,6 +25,17 @@ Item {
         }
     }
 
+    // The rows' own heights; the spacer gets what is left of the column
+    readonly property int rowHeight: Metrics.folderRowHeight + 2 * Metrics.folderRowInset
+    readonly property int fixedHeight: {
+        let height = 0;
+        for (const entry of menu.categoryEntries) {
+            height += entry.spacer ? 0 : entry.divider ? Metrics.dividerHeight : rowHeight;
+        }
+        return height;
+    }
+    readonly property int spacerHeight: Math.max(Metrics.dividerHeight, entryList.height - fixedHeight)
+
     function buttons() {
         const list = [collapseButton];
         for (let i = 0; i < entryList.count; ++i) {
@@ -95,7 +106,8 @@ Item {
             readonly property bool isEntry: !modelData.divider
 
             width: ListView.view.width
-            height: modelData.divider ? Metrics.dividerHeight : Metrics.folderRowHeight + 2 * verticalInset
+            height: modelData.spacer ? side.spacerHeight
+                : modelData.divider ? Metrics.dividerHeight : side.rowHeight
             verticalInset: Metrics.folderRowInset
             enabled: isEntry
             compact: side.compact

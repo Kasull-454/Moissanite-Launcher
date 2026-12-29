@@ -14,7 +14,9 @@ Rectangle {
     readonly property var favorites: launcher.favorites
 
     // What the favorites and the folders share, and what each would like
-    readonly property int free: height - systemStack.height - sessionStack.height - 2 * Metrics.stackPadding
+    // Between the top and the bottom there is always room for the divider
+    readonly property int bottomGap: 1 + 2 * Metrics.rowSpacing
+    readonly property int free: height - systemStack.height - sessionStack.height - Metrics.stackPadding - bottomGap
     // While an app is dragged in, one more row makes room where it can land
     readonly property bool receiving: menu.dragging && menu.dragInfo.source !== "favorites"
     readonly property int favoritesWanted: Math.max(0, (favoriteList.count + (receiving ? 1 : 0)) * step - Metrics.rowSpacing)
@@ -171,6 +173,19 @@ Rectangle {
     }
 
     Rectangle {
+        // Halfway between what is at the top and Settings, however much room there is
+        readonly property real topEnd: folderList.count > 0 ? folderList.y + folderList.height
+            : favoriteList.y + favoriteList.height
+
+        visible: favoriteList.count > 0 || folderList.count > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.round((topEnd + systemStack.y) / 2)
+        width: Metrics.px(28)
+        height: 1
+        color: menu.separatorColor
+    }
+
+    Rectangle {
         // Where the dragged app will be
         readonly property bool inserting: menu.dragging && menu.dragInfo.source !== "favorites"
         readonly property real along: rail.dropIndex * rail.step - favoriteList.contentY
@@ -193,7 +208,8 @@ Rectangle {
         anchors.bottom: sessionStack.visible ? sessionStack.top : parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: Metrics.rowHeight
-        dividerWidth: Metrics.px(28)
+        // Its divider is the one above, centered in the free room
+        showDivider: false
         model: launcher.systemEntries
         delegate: IconButton {
             required property var modelData
@@ -216,7 +232,8 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         width: Metrics.rowHeight
-        dividerWidth: Metrics.px(28)
+        // Right below Settings, with no divider in between
+        showDivider: false
         model: launcher.sessionModel
         delegate: SessionButton {}
     }
