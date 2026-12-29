@@ -1,7 +1,7 @@
 # The plasmoid, and the QML plugin that blurs what is behind the menu.
 # Without the plugin (kpackagetool6 alone) the menu works the same, unblurred.
 cmake_minimum_required(VERSION 3.22)
-project(moissanite-launcher VERSION 0.3.0 LANGUAGES CXX)
+project(moissanite-launcher VERSION 0.4.0 LANGUAGES CXX)
 
 find_package(ECM 6.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})

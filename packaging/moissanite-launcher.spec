@@ -1,5 +1,5 @@
 Name:           moissanite-launcher
-Version:        0.3.0
+Version:        0.4.0
 Release:        1%{?dist}
 Summary:        Search-first application launcher for KDE Plasma 6
 
@@ -44,6 +44,14 @@ background. The blur comes from a small QML plugin; the rest is QML.
 %{_kf6_qmldir}/org/moissanite/launcher/private/
 
 %changelog
+* Tue Dec 29 2026 Omar Cavaleri - 0.4.0-1
+- Column 2 shows the app categories, with Favorite Apps, Recent Apps and
+  Recent Files around them; entries open on hover, or on click
+- Folders and Settings in the side bar, which stays on the left
+- Most used, favorites or nothing above all the apps; option to open on
+  the favorites
+- Quick actions removed
+
 * Sun Dec 27 2026 Omar Cavaleri - 0.3.0-1
 - Renamed from BlackBird Launcher to Moissanite Launcher, with the widget
   id org.moissanite.launcher
