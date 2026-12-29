@@ -41,6 +41,8 @@ QtObject {
     readonly property int favoriteIcon: px(32)
 
     readonly property int column2Width: px(156)
+    // It can grow up to this, for a longer quick action
+    readonly property int column2MaxWidth: px(220)
     readonly property int column2CollapsedWidth: px(44)
     readonly property int folderRowHeight: px(38)
     readonly property int folderRowInset: px(2)

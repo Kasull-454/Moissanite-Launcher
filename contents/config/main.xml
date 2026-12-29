@@ -10,8 +10,6 @@
     <entry name="popupWidth" type="Int"><default>680</default></entry>
     <entry name="popupHeight" type="Int"><default>860</default></entry>
 
-    <!-- 0 = left, 1 = bottom -->
-    <entry name="railPosition" type="Int"><default>0</default></entry>
     <entry name="sessionControls" type="StringList"><default>lock,suspend,logout,reboot,shutdown</default></entry>
 
     <entry name="logoIcon" type="String"><default>distributor-logo</default></entry>
@@ -19,19 +17,25 @@
     <entry name="logoVariant" type="Int"><default>0</default></entry>
     <entry name="logoCommand" type="String"><default>kinfocenter</default></entry>
 
+    <!-- Above "All apps" in the main list: 0 = most used, 1 = favorites, 2 = nothing -->
+    <entry name="topSection" type="Int"><default>0</default></entry>
     <entry name="mostUsedCount" type="Int"><default>5</default></entry>
+    <!-- The menu opens on the favorites alone, instead of all the apps -->
+    <entry name="startWithFavorites" type="Bool"><default>false</default></entry>
     <entry name="hiddenFromMostUsed" type="StringList"><default></default></entry>
     <!-- 0 = list, 1 = grid -->
     <entry name="viewMode" type="Int"><default>0</default></entry>
 
-    <!-- 0 = shown, 1 = collapsed to icons, 2 = hidden -->
+    <!-- Column 2, the categories: 0 = shown, 1 = collapsed to icons, 2 = hidden -->
     <entry name="columnMode" type="Int"><default>0</default></entry>
+    <!-- JSON list of {id, shown}, in order: favorites, recentApps, recentFiles,
+         categories (the app categories). Empty = that order, all shown -->
+    <entry name="categoryEntries" type="String"><default></default></entry>
+    <!-- An entry of column 2 opens only with a click; otherwise also on hover -->
+    <entry name="categoryOnClick" type="Bool"><default>false</default></entry>
     <!-- JSON list of {name, icon, url}; empty = Home, Documents, Downloads, Pictures -->
     <entry name="folders" type="String"><default></default></entry>
     <entry name="showPlaces" type="Bool"><default>true</default></entry>
-    <!-- JSON list of {type, name, icon, command}; empty = the five default actions -->
-    <entry name="quickActions" type="String"><default></default></entry>
-    <entry name="alignQuickActions" type="Bool"><default>true</default></entry>
 
     <!-- Of the menu's background, in percent (30-100) -->
     <entry name="backgroundOpacity" type="Int"><default>100</default></entry>
@@ -47,8 +51,5 @@
     <entry name="commandTerminal" type="String"><default></default></entry>
     <!-- Empty = the user's login shell -->
     <entry name="commandShell" type="String"><default></default></entry>
-
-    <entry name="lightColorScheme" type="String"><default>BreezeLight</default></entry>
-    <entry name="darkColorScheme" type="String"><default>BreezeDark</default></entry>
   </group>
 </kcfg>

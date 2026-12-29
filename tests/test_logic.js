@@ -162,4 +162,15 @@ test("a command reaches the terminal as it was typed", () => {
     fs.rmSync(dir, { recursive: true });
 });
 
+test("column 2 entries keep their order and come back when missing", () => {
+    const ids = list => list.map(e => e.id + (e.shown ? "" : "-"));
+    assert.deepStrictEqual(ids(L.categoryEntries("")), ["favorites", "recentApps", "recentFiles", "categories"]);
+    assert.deepStrictEqual(ids(L.categoryEntries("not json")), ["favorites", "recentApps", "recentFiles", "categories"]);
+    assert.deepStrictEqual(ids(L.categoryEntries(JSON.stringify([
+        { id: "categories" }, { id: "recentFiles", shown: false }, { id: "bogus" }, { id: "categories", shown: false }
+    ]))), ["categories", "recentFiles-", "favorites", "recentApps"]);
+    // The categories are always there
+    assert.deepStrictEqual(ids(L.categoryEntries(JSON.stringify([{ id: "categories", shown: false }])))[0], "categories");
+});
+
 console.log(count + " tests passed");

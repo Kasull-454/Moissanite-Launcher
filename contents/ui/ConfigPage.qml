@@ -19,8 +19,6 @@ KCM.SimpleKCM {
     property var cfg_popupWidthDefault
     property var cfg_popupHeight
     property var cfg_popupHeightDefault
-    property var cfg_railPosition
-    property var cfg_railPositionDefault
     property var cfg_sessionControls
     property var cfg_sessionControlsDefault
     property var cfg_logoIcon
@@ -29,6 +27,14 @@ KCM.SimpleKCM {
     property var cfg_logoVariantDefault
     property var cfg_logoCommand
     property var cfg_logoCommandDefault
+    property var cfg_topSection
+    property var cfg_topSectionDefault
+    property var cfg_startWithFavorites
+    property var cfg_startWithFavoritesDefault
+    property var cfg_categoryEntries
+    property var cfg_categoryEntriesDefault
+    property var cfg_categoryOnClick
+    property var cfg_categoryOnClickDefault
     property var cfg_mostUsedCount
     property var cfg_mostUsedCountDefault
     property var cfg_hiddenFromMostUsed
@@ -41,14 +47,6 @@ KCM.SimpleKCM {
     property var cfg_foldersDefault
     property var cfg_showPlaces
     property var cfg_showPlacesDefault
-    property var cfg_quickActions
-    property var cfg_quickActionsDefault
-    property var cfg_alignQuickActions
-    property var cfg_alignQuickActionsDefault
-    property var cfg_lightColorScheme
-    property var cfg_lightColorSchemeDefault
-    property var cfg_darkColorScheme
-    property var cfg_darkColorSchemeDefault
     property var cfg_backgroundOpacity
     property var cfg_backgroundOpacityDefault
     property var cfg_backgroundBlur

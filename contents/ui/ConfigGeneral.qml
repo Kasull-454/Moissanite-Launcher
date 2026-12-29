@@ -4,9 +4,25 @@ import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import "../code/defaults.js" as Defaults
+import "../code/logic.js" as Logic
 
 ConfigPage {
     id: page
+
+    // Column 2's entries, in order: [{ id, shown }]
+    readonly property var entries: Logic.categoryEntries(cfg_categoryEntries)
+    readonly property var specials: Defaults.specialEntries(i18n)
+
+    function setEntries(list) {
+        cfg_categoryEntries = JSON.stringify(list.map(entry => ({ id: entry.id, shown: entry.shown })));
+    }
+
+    function moveEntry(index, step) {
+        const list = entries.slice();
+        const [entry] = list.splice(index, 1);
+        list.splice(index + step, 0, entry);
+        setEntries(list);
+    }
 
     // Whether the plugin that blurs behind the menu is installed
     readonly property bool canBlur: {
@@ -51,22 +67,6 @@ ConfigPage {
             QQC2.ButtonGroup.group: positionGroup
             checked: page.cfg_launcherPosition === 1
             onClicked: page.cfg_launcherPosition = 1
-        }
-
-        QQC2.ButtonGroup { id: railGroup }
-
-        QQC2.RadioButton {
-            Kirigami.FormData.label: i18n("Favorites and session bar:")
-            text: i18n("On the left")
-            QQC2.ButtonGroup.group: railGroup
-            checked: page.cfg_railPosition === 0
-            onClicked: page.cfg_railPosition = 0
-        }
-        QQC2.RadioButton {
-            text: i18n("At the bottom")
-            QQC2.ButtonGroup.group: railGroup
-            checked: page.cfg_railPosition === 1
-            onClicked: page.cfg_railPosition = 1
         }
 
         RowLayout {
@@ -176,22 +176,35 @@ ConfigPage {
             Kirigami.FormData.label: i18n("Contents")
         }
 
+        QQC2.ComboBox {
+            id: topBox
+
+            Kirigami.FormData.label: i18n("Above all the apps:")
+            model: [i18n("The most used"), i18n("The favorites"), i18nc("Nothing above all the apps", "Nothing")]
+            currentIndex: page.cfg_topSection ?? 0
+            onActivated: index => page.cfg_topSection = index
+        }
         QQC2.SpinBox {
             Kirigami.FormData.label: i18n("Most used apps:")
-            from: 0
+            visible: topBox.currentIndex === 0
+            from: 1
             to: 10
-            value: page.cfg_mostUsedCount ?? 5
-            textFromValue: value => value === 0 ? i18nc("No most used apps", "None") : String(value)
-            valueFromText: text => parseInt(text) || 0
+            value: Math.max(1, page.cfg_mostUsedCount ?? 5)
             onValueModified: page.cfg_mostUsedCount = value
         }
         QQC2.Button {
             readonly property int hidden: Array.from(page.cfg_hiddenFromMostUsed || []).filter(id => id).length
 
-            visible: hidden > 0
+            visible: hidden > 0 && topBox.currentIndex === 0
             icon.name: "view-visible"
             text: i18np("Show again the hidden app", "Show again the %1 hidden apps", hidden)
             onClicked: page.cfg_hiddenFromMostUsed = []
+        }
+        QQC2.CheckBox {
+            Kirigami.FormData.label: i18n("When the menu opens:")
+            text: i18n("Show only the favorites")
+            checked: page.cfg_startWithFavorites === true
+            onClicked: page.cfg_startWithFavorites = checked
         }
         QQC2.ComboBox {
             Kirigami.FormData.label: i18n("Show apps as:")
@@ -200,10 +213,82 @@ ConfigPage {
             onActivated: index => page.cfg_viewMode = index
         }
         QQC2.ComboBox {
-            Kirigami.FormData.label: i18n("Folders and actions column:")
+            Kirigami.FormData.label: i18n("Categories column:")
             model: [i18n("Shown"), i18n("Collapsed"), i18n("Hidden")]
             currentIndex: page.cfg_columnMode || 0
             onActivated: index => page.cfg_columnMode = index
+        }
+        QQC2.CheckBox {
+            id: clickBox
+
+            text: i18n("Show only on click")
+            checked: page.cfg_categoryOnClick === true
+            onClicked: page.cfg_categoryOnClick = checked
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            text: clickBox.checked ? i18n("An entry of the column opens when you click it.")
+                : i18n("Without it, an entry of the column opens as soon as the pointer rests on it (on hover).")
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
+        }
+
+        ColumnLayout {
+            Kirigami.FormData.label: i18n("In the column:")
+            Kirigami.FormData.labelAlignment: Qt.AlignTop
+            spacing: 0
+
+            Repeater {
+                model: page.entries
+
+                RowLayout {
+                    id: entryRow
+
+                    required property int index
+                    required property var modelData
+
+                    readonly property bool block: modelData.id === "categories"
+
+                    QQC2.CheckBox {
+                        Layout.fillWidth: true
+                        text: page.specials[entryRow.modelData.id].name
+                        font.italic: entryRow.block
+                        // The app categories are always there; the others move around them
+                        enabled: !entryRow.block
+                        checked: entryRow.modelData.shown
+                        onClicked: page.setEntries(page.entries.map((entry, i) =>
+                            i === entryRow.index ? { id: entry.id, shown: checked } : entry))
+                    }
+                    QQC2.ToolButton {
+                        icon.name: "go-up"
+                        text: i18n("Move Up")
+                        display: QQC2.AbstractButton.IconOnly
+                        enabled: entryRow.index > 0
+                        onClicked: page.moveEntry(entryRow.index, -1)
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: hovered
+                    }
+                    QQC2.ToolButton {
+                        icon.name: "go-down"
+                        text: i18n("Move Down")
+                        display: QQC2.AbstractButton.IconOnly
+                        enabled: entryRow.index < page.entries.length - 1
+                        onClicked: page.moveEntry(entryRow.index, 1)
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: hovered
+                    }
+                }
+            }
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            text: i18n("All Apps is always first. The others go above or below the app categories.")
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.8
         }
 
         ColumnLayout {

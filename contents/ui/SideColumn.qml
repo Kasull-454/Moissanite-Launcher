@@ -1,25 +1,36 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import "../code/color.js" as ColorTools
 import "lib"
 
-// Column 2: folders and quick actions
+// Column 2: All Apps, the app categories and the entries around them
+// (favorites, recent apps, recent files). Choosing one changes column 3.
 Item {
     id: side
 
     property bool compact: false
-    property int slots: launcher.quickActions.length
+    // An entry opens when the pointer rests on it, unless the setting asks for a click
+    readonly property bool onHover: Plasmoid.configuration.categoryOnClick !== true
+    property string hoveredKey: ""
+
+    // A short wait, so that crossing the column on the way to the list doesn't change it
+    Timer {
+        id: hoverTimer
+
+        interval: 120
+        onTriggered: {
+            if (side.hoveredKey && !menu.dragging) {
+                menu.category = side.hoveredKey;
+            }
+        }
+    }
 
     function buttons() {
         const list = [collapseButton];
-        for (let i = 0; i < folderList.count; ++i) {
-            list.push(folderList.itemAtIndex(i));
+        for (let i = 0; i < entryList.count; ++i) {
+            list.push(entryList.itemAtIndex(i));
         }
-        for (let i = 0; i < actionStack.count; ++i) {
-            list.push(actionStack.buttonAt(i));
-        }
-        return list.filter(button => button && button.enabled);
+        return list.filter(button => button && button.enabled && button.isEntry !== false);
     }
 
     Text {
@@ -28,7 +39,7 @@ Item {
         anchors.leftMargin: Metrics.px(8)
         anchors.right: collapseButton.left
         anchors.verticalCenter: collapseButton.verticalCenter
-        text: i18nc("Title of the list of folders", "Folders")
+        text: i18nc("Title of the list of app categories", "Categories")
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: menu.mutedText
@@ -57,14 +68,13 @@ Item {
     }
 
     ListView {
-        id: folderList
+        id: entryList
 
         anchors {
             left: parent.left
             right: parent.right
             top: collapseButton.bottom
-            bottom: actionStack.top
-            bottomMargin: Metrics.rowSpacing
+            bottom: parent.bottom
         }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -72,57 +82,56 @@ Item {
         interactive: contentHeight > height
         cacheBuffer: 10000
         activeFocusOnTab: false
-        model: launcher.folders
+        model: menu.categoryEntries
         Accessible.role: Accessible.List
-        Accessible.name: i18nc("Title of the list of folders", "Folders")
+        Accessible.name: i18nc("Title of the list of app categories", "Categories")
 
         delegate: SideRow {
+            id: entry
+
             required property int index
             required property var modelData
 
+            readonly property bool isEntry: !modelData.divider
+
             width: ListView.view.width
-            height: Metrics.folderRowHeight + 2 * verticalInset
+            height: modelData.divider ? Metrics.dividerHeight : Metrics.folderRowHeight + 2 * verticalInset
             verticalInset: Metrics.folderRowInset
+            enabled: isEntry
             compact: side.compact
-            text: modelData.name
-            source: modelData.icon || "folder-symbolic"
+            text: modelData.name || ""
+            source: modelData.icon || ""
+            on: isEntry && menu.category === modelData.key
+            Accessible.role: Accessible.RadioButton
+            Accessible.checkable: true
+            Accessible.checked: on
             onActiveFocusChanged: {
                 if (activeFocus) {
-                    folderList.positionViewAtIndex(index, ListView.Contain);
+                    entryList.positionViewAtIndex(index, ListView.Contain);
+                    // With the arrows too, as with the pointer
+                    if (side.onHover && isEntry) {
+                        menu.category = modelData.key;
+                    }
                 }
             }
-            onClicked: {
-                menu.closeRequested();
-                Qt.openUrlExternally(modelData.url);
-            }
-        }
-    }
-
-    ButtonStack {
-        id: actionStack
-
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        dividerWidth: width - 2 * Metrics.px(8)
-        slots: side.slots
-        model: launcher.quickActions
-        delegate: SideRow {
-            required property var modelData
-
-            width: side.width
-            height: Metrics.rowHeight
-            compact: side.compact
-            text: modelData.name
-            source: modelData.icon
-            iconColor: ColorTools.mix(Kirigami.Theme.positiveTextColor, Kirigami.Theme.textColor, 0.3)
-            toggle: modelData.type === "dnd"
-            on: modelData.type === "dnd" && launcher.doNotDisturb
-            onClicked: {
-                if (modelData.type !== "dnd" && modelData.type !== "theme") {
-                    menu.closeRequested();
+            onClicked: menu.category = modelData.key
+            onHoveredChanged: {
+                if (hovered && isEntry && side.onHover) {
+                    side.hoveredKey = modelData.key;
+                    hoverTimer.restart();
+                } else if (!hovered && side.hoveredKey === modelData.key) {
+                    side.hoveredKey = "";
+                    hoverTimer.stop();
                 }
-                launcher.runAction(modelData);
+            }
+
+            // Between the entries and the app categories
+            Rectangle {
+                visible: entry.modelData.divider === true
+                anchors.centerIn: parent
+                width: parent.width - 2 * Metrics.px(8)
+                height: 1
+                color: menu.separatorColor
             }
         }
     }

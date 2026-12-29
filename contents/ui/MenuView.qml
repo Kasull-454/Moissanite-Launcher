@@ -4,6 +4,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import org.kde.plasma.plasmoid
 import "../code/color.js" as ColorTools
+import "../code/defaults.js" as Defaults
 import "../code/logic.js" as Logic
 import "../code/tools.js" as Tools
 import "lib"
@@ -21,8 +22,37 @@ FocusScope {
     readonly property bool searching: query.trim().length > 0
     // "t:htop" or ":kate": run, not searched
     readonly property var command: Plasmoid.configuration.searchCommands !== false ? Logic.parseCommand(query) : null
-    readonly property bool bottomRail: Plasmoid.configuration.railPosition === 1
     readonly property int columnMode: Plasmoid.configuration.columnMode
+
+    // What column 3 shows out of a search: "all", "favorites", "recentApps",
+    // "recentFiles" or "cat:<name>" (see categoryEntries)
+    property string category: "all"
+    readonly property string startCategory: Plasmoid.configuration.startWithFavorites ? "favorites" : "all"
+
+    // Column 2, top to bottom: { key, name, icon, ids } or { divider }
+    readonly property var categoryEntries: {
+        const special = Defaults.specialEntries(i18n);
+        const list = [{ key: "all", name: i18n("All Apps"), icon: "view-list-symbolic" }];
+        for (const entry of Logic.categoryEntries(Plasmoid.configuration.categoryEntries)) {
+            if (entry.id === "categories") {
+                if (launcher.categories.length) {
+                    list.push({ divider: true });
+                    for (const category of launcher.categories) {
+                        list.push({ key: "cat:" + category.name, name: category.name, icon: category.icon, ids: category.ids });
+                    }
+                    list.push({ divider: true });
+                }
+            } else if (entry.shown) {
+                list.push({ key: entry.id, name: special[entry.id].name, icon: special[entry.id].icon });
+            }
+        }
+        // No divider at the end or next to another one
+        return list.filter((entry, i) => !entry.divider || (i < list.length - 1 && !list[i - 1].divider));
+    }
+
+    function categoryEntry(key) {
+        return categoryEntries.find(entry => entry.key === key) || null;
+    }
 
     // Everything comes from the color scheme, and the muted ones are checked for contrast
     readonly property color backgroundColor: Kirigami.Theme.backgroundColor
@@ -60,6 +90,7 @@ FocusScope {
     }
 
     function reset() {
+        category = startCategory;
         cancelDrag();
         contextMenu.close();
         searchField.clear();
@@ -158,10 +189,6 @@ FocusScope {
                 pane.moveHorizontally(step);
                 return;
             }
-            if (inRail && bottomRail) {
-                stepInZone(step);
-                return;
-            }
             break;
         }
         case Qt.Key_Return:
@@ -229,12 +256,12 @@ FocusScope {
         // The same as dragging, for who can't or doesn't want to
         if (info.source === "favorites") {
             list.push({
-                text: bottomRail ? i18n("Move Left") : i18n("Move Up"),
-                icon: bottomRail ? "go-previous" : "go-up",
+                text: i18n("Move Up"),
+                icon: "go-up",
                 actionId: "bb_move", actionArgument: -1, enabled: info.row > 0
             }, {
-                text: bottomRail ? i18n("Move Right") : i18n("Move Down"),
-                icon: bottomRail ? "go-next" : "go-down",
+                text: i18n("Move Down"),
+                icon: "go-down",
                 actionId: "bb_move", actionArgument: 1, enabled: info.row < launcher.favorites.count - 1
             });
         }
@@ -454,11 +481,26 @@ FocusScope {
 
         // 1 while column 2 is there, 0 during a search
         property real reveal: menu.searching || menu.columnMode === 2 ? 0 : 1
-        readonly property int sideWidth: menu.columnMode === 1 ? Metrics.column2CollapsedWidth : Metrics.column2Width
+        readonly property int sideWidth: menu.columnMode === 1 ? Metrics.column2CollapsedWidth
+            : Math.max(Metrics.column2Width, Math.min(Metrics.column2MaxWidth, entriesWidth))
+        // What the longest entry of column 2 needs, as SideRow lays it out: the
+        // column grows for it (up to column2MaxWidth) instead of cutting it
+        readonly property int entriesWidth: {
+            let widest = 0;
+            for (const entry of menu.categoryEntries) {
+                widest = Math.max(widest, sideFont.advanceWidth(entry.name || ""));
+            }
+            return Math.ceil(widest) + Metrics.px(8) + Metrics.symbolicIcon + Metrics.px(10) + Metrics.px(6);
+        }
+
+        FontMetrics {
+            id: sideFont
+
+            font.family: Kirigami.Theme.defaultFont.family
+            font.pixelSize: Metrics.nameFont
+        }
         readonly property int sideSpace: Math.round((sideWidth + Metrics.columnSpacing) * reveal)
         readonly property int railSpace: Metrics.column1Width + Metrics.columnSpacing
-        readonly property int slots: Plasmoid.configuration.alignQuickActions && !menu.bottomRail && menu.columnMode !== 2
-            ? Math.max(launcher.sessionModel.length, launcher.quickActions.length) : -1
 
         anchors.top: header.bottom
         anchors.topMargin: Metrics.bottomPadding
@@ -480,19 +522,15 @@ FocusScope {
 
             anchors.left: parent.left
             anchors.bottom: parent.bottom
-            horizontal: menu.bottomRail
-            // The columns end 8 px from the border but start 14 px from it: the bar has 14 on both sides
-            width: horizontal ? parent.width - (Metrics.padding - Metrics.rightPadding) : Metrics.column1Width
-            height: horizontal ? Metrics.column1Width : parent.height
-            slots: body.slots >= 0 ? body.slots : launcher.sessionModel.length
+            width: Metrics.column1Width
+            height: parent.height
         }
 
         Item {
             id: columns
 
             anchors.fill: parent
-            anchors.leftMargin: menu.bottomRail ? 0 : body.railSpace
-            anchors.bottomMargin: menu.bottomRail ? body.railSpace : 0
+            anchors.leftMargin: body.railSpace
 
             Item {
                 anchors.left: parent.left
@@ -514,7 +552,6 @@ FocusScope {
                     width: body.sideWidth
                     compact: menu.columnMode === 1
                     enabled: !menu.searching
-                    slots: body.slots >= 0 ? body.slots : launcher.quickActions.length
                 }
             }
 
@@ -529,8 +566,8 @@ FocusScope {
             Item {
                 id: footer
 
-                // On the left layout it goes down to the border, below the end of the columns
-                readonly property int overlap: menu.bottomRail ? 0 : Metrics.bottomPadding
+                // It goes down to the border, below the end of the columns
+                readonly property int overlap: Metrics.bottomPadding
 
                 visible: menu.searching
                 anchors.left: pane.left

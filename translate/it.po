@@ -7,23 +7,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Custom command"
-msgstr "Comando personalizzato"
-
 msgid "Settings"
 msgstr "Impostazioni"
 
-msgid "Screenshot"
-msgstr "Screenshot"
+msgid "Favorite Apps"
+msgstr "App preferite"
 
-msgid "Do Not Disturb"
-msgstr "Non disturbare"
+msgid "Recent Apps"
+msgstr "App recenti"
 
-msgid "Switch Theme"
-msgstr "Cambia tema"
+msgid "Recent Files"
+msgstr "File recenti"
 
-msgid "Clipboard"
-msgstr "Appunti"
+msgid "App Categories"
+msgstr "Categorie delle app"
 
 msgid "Lock"
 msgstr "Blocca"
@@ -58,11 +55,12 @@ msgstr "Mostra nei preferiti"
 msgid "General"
 msgstr "Generale"
 
-msgid "Quick Actions"
-msgstr "Azioni rapide"
-
 msgid "Folders"
 msgstr "Cartelle"
+
+msgctxt "How many apps a category has"
+msgid "%1 apps"
+msgstr "%1 app"
 
 msgid "Most used"
 msgstr "Più usate"
@@ -115,48 +113,24 @@ msgstr "Impostazioni e azioni"
 msgid "Search results"
 msgstr "Risultati della ricerca"
 
+msgid "No favorites yet"
+msgstr "Ancora nessuna preferita"
+
+msgid "No apps used recently"
+msgstr "Nessuna app usata di recente"
+
+msgid "No files opened recently"
+msgstr "Nessun file aperto di recente"
+
+msgid "Nothing here"
+msgstr "Non c'è niente qui"
+
+msgid "Right-click an app, or drag it to the bar on the left."
+msgstr "Fai clic destro su un'app, o trascinala sulla barra a sinistra."
+
 msgctxt "@info:status"
 msgid "No matches"
 msgstr "Nessun risultato"
-
-msgid "These are the entries at the bottom of the second column. Leave the text empty to use the standard one. Commands run with sh, so pipes and && work."
-msgstr "Sono le voci in fondo alla seconda colonna. Lascia vuoto il testo per usare quello standard. I comandi sono eseguiti con sh, quindi pipe e && funzionano."
-
-msgid "There are %1 quick actions and %2 session controls: with the same number of both, every action lines up with a control."
-msgstr "Ci sono %1 azioni rapide e %2 controlli di sessione: se sono in numero uguale, ogni azione è in linea con un controllo."
-
-msgid "Text"
-msgstr "Testo"
-
-msgid "Action"
-msgstr "Azione"
-
-msgid "Command, for example: konsole -e btop"
-msgstr "Comando, per esempio: konsole -e btop"
-
-msgid "Try"
-msgstr "Prova"
-
-msgid "Runs the command now"
-msgstr "Esegue subito il comando"
-
-msgid "Add Action"
-msgstr "Aggiungi azione"
-
-msgid "Restore Defaults"
-msgstr "Ripristina predefinite"
-
-msgid "Line up with the session controls, when the bar is on the left"
-msgstr "Allinea ai controlli di sessione, quando la barra è a sinistra"
-
-msgid "Light color scheme:"
-msgstr "Schema di colori chiaro:"
-
-msgid "Dark color scheme:"
-msgstr "Schema di colori scuro:"
-
-msgid "\"Switch Theme\" goes from one to the other, and remembers the scheme in use when it leaves it. To do something else, like running Matugen, use a custom command."
-msgstr "«Cambia tema» passa da uno all'altro e, quando ne lascia uno, ricorda lo schema in uso. Per fare altro, per esempio avviare Matugen, usa un comando personalizzato."
 
 msgctxt "The home folder"
 msgid "Home"
@@ -177,6 +151,9 @@ msgstr "Nome"
 msgid "Add Folder…"
 msgstr "Aggiungi cartella…"
 
+msgid "Restore Defaults"
+msgstr "Ripristina predefinite"
+
 msgid "Also show the places I added to Dolphin"
 msgstr "Mostra anche le risorse che ho aggiunto a Dolphin"
 
@@ -194,15 +171,6 @@ msgstr "Allineato all'icona del lanciatore"
 
 msgid "At the bottom center of the screen"
 msgstr "In basso al centro dello schermo"
-
-msgid "Favorites and session bar:"
-msgstr "Barra di preferiti e sessione:"
-
-msgid "On the left"
-msgstr "A sinistra"
-
-msgid "At the bottom"
-msgstr "In basso"
 
 msgid "Size:"
 msgstr "Dimensioni:"
@@ -278,17 +246,32 @@ msgstr "Nessuno"
 msgid "Contents"
 msgstr "Contenuti"
 
+msgid "Above all the apps:"
+msgstr "Sopra tutte le app:"
+
+msgid "The most used"
+msgstr "Le più usate"
+
+msgid "The favorites"
+msgstr "Le preferite"
+
+msgctxt "Nothing above all the apps"
+msgid "Nothing"
+msgstr "Niente"
+
 msgid "Most used apps:"
 msgstr "App più usate:"
-
-msgctxt "No most used apps"
-msgid "None"
-msgstr "Nessuna"
 
 msgid "Show again the hidden app"
 msgid_plural "Show again the %1 hidden apps"
 msgstr[0] "Mostra di nuovo l'app nascosta"
 msgstr[1] "Mostra di nuovo le %1 app nascoste"
+
+msgid "When the menu opens:"
+msgstr "All'apertura del menu:"
+
+msgid "Show only the favorites"
+msgstr "Mostra solo le preferite"
 
 msgid "Show apps as:"
 msgstr "Mostra le app come:"
@@ -299,8 +282,8 @@ msgstr "Elenco"
 msgid "Grid"
 msgstr "Griglia"
 
-msgid "Folders and actions column:"
-msgstr "Colonna di cartelle e azioni:"
+msgid "Categories column:"
+msgstr "Colonna delle categorie:"
 
 msgid "Shown"
 msgstr "Mostrata"
@@ -310,6 +293,27 @@ msgstr "Compressa"
 
 msgid "Hidden"
 msgstr "Nascosta"
+
+msgid "Show only on click"
+msgstr "Mostra solo al clic"
+
+msgid "An entry of the column opens when you click it."
+msgstr "Una voce della colonna si apre quando la clicchi."
+
+msgid "Without it, an entry of the column opens as soon as the pointer rests on it (on hover)."
+msgstr "Senza, una voce della colonna si apre appena ci passi sopra con il puntatore (on hover)."
+
+msgid "In the column:"
+msgstr "Nella colonna:"
+
+msgid "Move Up"
+msgstr "Sposta in alto"
+
+msgid "Move Down"
+msgstr "Sposta in basso"
+
+msgid "All Apps is always first. The others go above or below the app categories."
+msgstr "«Tutte le app» è sempre la prima. Le altre vanno sopra o sotto le categorie delle app."
 
 msgid "Session controls:"
 msgstr "Controlli di sessione:"
@@ -372,17 +376,8 @@ msgstr "Appunta al gestore applicazioni"
 msgid "Edit Applications…"
 msgstr "Modifica applicazioni…"
 
-msgid "Move Left"
-msgstr "Sposta a sinistra"
-
-msgid "Move Up"
-msgstr "Sposta in alto"
-
-msgid "Move Right"
-msgstr "Sposta a destra"
-
-msgid "Move Down"
-msgstr "Sposta in basso"
+msgid "All Apps"
+msgstr "Tutte le app"
 
 msgid "Show in \"Most Used\""
 msgstr "Mostra in «Più usate»"
@@ -431,6 +426,10 @@ msgstr "Preferiti"
 msgctxt "Title of the list of folders"
 msgid "Folders"
 msgstr "Cartelle"
+
+msgctxt "Title of the list of app categories"
+msgid "Categories"
+msgstr "Categorie"
 
 msgid "Expand Column"
 msgstr "Espandi colonna"

@@ -8,7 +8,8 @@ import "lib"
 T.AbstractButton {
     id: row
 
-    property string source
+    // An icon name, or a QIcon (the app categories)
+    property var source
     property color iconColor: Kirigami.Theme.highlightColor
     property bool compact: false
     property int verticalInset: 0
@@ -60,7 +61,7 @@ T.AbstractButton {
             height: Metrics.symbolicIcon
             roundToIconSize: false
             source: row.source
-            isMask: row.source.endsWith("-symbolic")
+            isMask: typeof row.source === "string" && row.source.endsWith("-symbolic")
             color: isMask ? row.iconColor : "transparent"
         }
 

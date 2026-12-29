@@ -35,22 +35,56 @@ Item {
         rebuildTimer.start();
     }
 
-    function browseGroups() {
+    // The apps with these ids that are installed, as items of column 3
+    function appsFor(ids, prefix) {
         const apps = launcher.appsById;
-        const usedIds = Logic.mostUsed(launcher.frecency, launcher.favoriteIds,
-            Array.from(Plasmoid.configuration.hiddenFromMostUsed), id => !!apps[id],
-            Plasmoid.configuration.mostUsedCount);
+        return ids.filter(id => !!apps[id]).map(id => Object.assign({}, apps[id], { uid: prefix + id }));
+    }
+
+    // Out of a search: what the entry chosen in column 2 has
+    function browseGroups() {
         const style = gridView ? "grid" : "app";
-        return [{
-            title: i18n("Most used"),
-            note: i18nc("How the most used apps are sorted, and how many they are", "frecency · %1", usedIds.length),
-            style: style, columns: columns,
-            items: usedIds.map(id => Object.assign({}, apps[id], { uid: "used:" + id }))
-        }, {
-            title: i18n("All apps · A–Z"),
-            style: style, columns: columns,
-            items: launcher.apps
-        }];
+        const group = (title, items, note) => ({ title: title, note: note || "", style: style, columns: columns, items: items });
+        const key = menu.category;
+
+        if (key === "favorites") {
+            return [group(i18n("Favorite Apps"), appsFor(launcher.favoriteIds, "fav:"))];
+        }
+        if (key === "recentApps") {
+            return [group(i18n("Recent Apps"), appsFor(launcher.recentAppIds, "recent:"))];
+        }
+        if (key === "recentFiles") {
+            return [{
+                title: i18n("Recent Files"), style: "small", columns: 1,
+                items: launcher.recentFileItems.map(file => ({
+                    uid: "file:" + file.url, source: "file", url: file.url,
+                    title: file.title, subtitle: Logic.tidyPath(file.url, launcher.homePath),
+                    icon: file.icon, appId: "", favoriteId: "", badge: ""
+                }))
+            }];
+        }
+        const category = key.startsWith("cat:") ? menu.categoryEntry(key) : null;
+        if (category) {
+            const items = appsFor(category.ids, "cat:")
+                .sort((a, b) => a.title.localeCompare(b.title));
+            return [group(category.name, items,
+                i18nc("How many apps a category has", "%1 apps", items.length))];
+        }
+
+        // All Apps: the most used, the favorites or nothing, then A to Z
+        const top = Plasmoid.configuration.topSection;
+        const groups = [];
+        if (top === 1) {
+            groups.push(group(i18n("Favorite Apps"), appsFor(launcher.favoriteIds, "fav:")));
+        } else if (top !== 2) {
+            const usedIds = Logic.mostUsed(launcher.frecency, launcher.favoriteIds,
+                Array.from(Plasmoid.configuration.hiddenFromMostUsed), id => !!launcher.appsById[id],
+                Plasmoid.configuration.mostUsedCount);
+            groups.push(group(i18n("Most used"), appsFor(usedIds, "used:"),
+                i18nc("How the most used apps are sorted, and how many they are", "frecency · %1", usedIds.length)));
+        }
+        groups.push(group(i18n("All apps · A–Z"), launcher.apps));
+        return groups;
     }
 
     function commandGroups(command) {
@@ -131,7 +165,8 @@ Item {
 
     function rebuild() {
         rebuildTimer.stop();
-        const query = searching ? menu.query : "";
+        // A new search, or another entry of column 2, starts again from the top
+        const query = searching ? "?" + menu.query : menu.category;
         const keep = moved && query === shownQuery && current >= 0 && current < items.length ? items[current].uid : "";
         const top = list.contentY - list.originY;
         const sameView = query === shownQuery;
@@ -241,12 +276,22 @@ Item {
         function onAppsChanged() { pane.scheduleRebuild(); }
         function onFrecencyChanged() { pane.scheduleRebuild(); }
         function onFavoriteIdsChanged() { pane.scheduleRebuild(); }
+        function onCategoriesChanged() { pane.scheduleRebuild(); }
+        function onRecentAppIdsChanged() { pane.scheduleRebuild(); }
+        function onRecentFileItemsChanged() { pane.scheduleRebuild(); }
+    }
+
+    Connections {
+        target: menu
+
+        function onCategoryChanged() { pane.scheduleRebuild(); }
     }
 
     Connections {
         target: Plasmoid.configuration
 
         function onMostUsedCountChanged() { pane.scheduleRebuild(); }
+        function onTopSectionChanged() { pane.scheduleRebuild(); }
         function onHiddenFromMostUsedChanged() { pane.scheduleRebuild(); }
         function onViewModeChanged() { pane.scheduleRebuild(); }
     }
@@ -385,6 +430,19 @@ Item {
                 }
             }
         }
+    }
+
+    // An entry of column 2 with nothing in it
+    PlasmaExtras.PlaceholderMessage {
+        anchors.centerIn: parent
+        width: parent.width - 4 * Metrics.padding
+        visible: !pane.searching && pane.items.length === 0 && !rebuildTimer.running
+        iconName: menu.category === "recentFiles" ? "document-open-recent" : menu.category === "favorites" ? "starred" : "edit-none"
+        text: menu.category === "favorites" ? i18n("No favorites yet")
+            : menu.category === "recentApps" ? i18n("No apps used recently")
+            : menu.category === "recentFiles" ? i18n("No files opened recently")
+            : i18n("Nothing here")
+        explanation: menu.category === "favorites" ? i18n("Right-click an app, or drag it to the bar on the left.") : ""
     }
 
     PlasmaExtras.PlaceholderMessage {

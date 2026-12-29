@@ -3,12 +3,10 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kitemmodels as KItemModels
 import org.kde.milou as Milou
-import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
-import "../code/color.js" as ColorTools
 import "../code/defaults.js" as Defaults
 import "../code/logic.js" as Logic
 
@@ -27,8 +25,12 @@ PlasmoidItem {
     property var favoriteIds: []
     property var frecency: []
     property var recentFiles: []
+    // The same, with what the "Recent Files" entry shows: { url, title, icon }
+    property var recentFileItems: []
+    property var recentAppIds: []
+    // The app categories of column 2: { row, name, icon, ids }
+    property var categories: []
     property var places: []
-    property bool doNotDisturb: false
 
     readonly property string homePath: {
         const url = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
@@ -40,8 +42,8 @@ PlasmoidItem {
         return Defaults.sessionControls(i18n).filter(control => wanted.indexOf(control.id) >= 0);
     }
 
-    readonly property var quickActions: Defaults.parseList(Plasmoid.configuration.quickActions, Defaults.defaultActions())
-        .map(action => Defaults.resolveAction(action, i18n))
+    // Settings, in column 1
+    readonly property var systemEntries: Defaults.systemEntries(i18n)
 
     readonly property var standardFolders: {
         const folder = (location, name, icon) => ({
@@ -106,6 +108,34 @@ PlasmoidItem {
         }
         appsById = byId;
         apps = list;
+        readCategories();
+    }
+
+    // The rows after "All applications" that have apps in them
+    function readCategories() {
+        const list = [];
+        for (let row = 1; row < rootModel.count; ++row) {
+            const model = rootModel.modelForRow(row);
+            if (!model) {
+                continue;
+            }
+            const ids = [];
+            readModel(model, ["favoriteId", "isSeparator"], values => {
+                const id = Logic.appId(values.favoriteId);
+                if (!values.isSeparator && id && ids.indexOf(id) < 0) {
+                    ids.push(id);
+                }
+            });
+            if (ids.length) {
+                const index = rootModel.index(row, 0);
+                list.push({
+                    row: row, ids: ids,
+                    name: String(rootModel.data(index, Qt.DisplayRole) || ""),
+                    icon: rootModel.data(index, Qt.DecorationRole)
+                });
+            }
+        }
+        categories = list;
     }
 
     function readFavorites() {
@@ -126,9 +156,26 @@ PlasmoidItem {
     }
 
     function readRecentFiles() {
-        const urls = [];
-        readModel(recentFilesModel, ["url"], values => urls.push(String(values.url || "")));
-        recentFiles = urls;
+        const items = [];
+        readModel(recentFilesModel, ["url", "display", "decoration"], values => {
+            const url = String(values.url || "");
+            if (url) {
+                items.push({ url: url, title: String(values.display || ""), icon: values.decoration });
+            }
+        });
+        recentFileItems = items;
+        recentFiles = items.map(item => item.url);
+    }
+
+    function readRecentApps() {
+        const ids = [];
+        readModel(recentAppsModel, ["favoriteId"], values => {
+            const id = Logic.appId(values.favoriteId);
+            if (id && ids.indexOf(id) < 0) {
+                ids.push(id);
+            }
+        });
+        recentAppIds = ids;
     }
 
     function readPlaces() {
@@ -143,14 +190,8 @@ PlasmoidItem {
             .map(place => ({ name: place.name, url: place.url, icon: "folder-symbolic" })) : [];
     }
 
-    function readDoNotDisturb() {
-        const until = notificationSettings.notificationsInhibitedUntil;
-        doNotDisturb = !!until && !isNaN(until.getTime()) && until.getTime() > Date.now();
-    }
-
     // Called when the menu is about to open
     function refresh() {
-        readDoNotDisturb();
     }
 
     // --- What the menu does ---------------------------------------------------
@@ -169,65 +210,15 @@ PlasmoidItem {
         }
     }
 
-    function runAction(action) {
-        switch (action.type) {
-        case "command":
-            if (action.command) {
-                run(action.command);
-            }
-            break;
-        case "settings":
-            run("systemsettings");
-            break;
-        case "screenshot":
-            // Not before the menu is gone, or it would be in the picture
-            run("spectacle", 0.4);
-            break;
-        case "clipboard":
-            run("busctl --user call org.kde.klipper /klipper org.kde.klipper.klipper showKlipperPopupMenu", 0.2);
-            break;
-        case "dnd":
-            toggleDoNotDisturb();
-            break;
-        case "theme":
-            toggleTheme();
-            break;
+    // An application by its .desktop id, through Kicker so it counts as used;
+    // the fallback command when it isn't installed
+    function openApp(id, fallback) {
+        const row = id ? appRow(id) : -1;
+        if (row >= 0) {
+            appsModel.trigger(row, "", null);
+        } else if (fallback) {
+            run(fallback);
         }
-    }
-
-    function toggleDoNotDisturb() {
-        if (doNotDisturb) {
-            // Resets this one setting: defaults() would reset all of the user's
-            notificationSettings.notificationsInhibitedUntil = undefined;
-            notificationSettings.revokeApplicationInhibitions();
-        } else {
-            const until = new Date();
-            until.setFullYear(until.getFullYear() + 1);
-            notificationSettings.notificationsInhibitedUntil = until;
-        }
-        notificationSettings.save();
-        readDoNotDisturb();
-    }
-
-    // Goes to the other scheme, and remembers the current one for the way back:
-    // that keeps schemes that were chosen elsewhere, like Matugen's.
-    function toggleTheme() {
-        const dark = ColorTools.luminance(Kirigami.Theme.backgroundColor) < 0.2;
-        commands.query("kreadconfig6 --file kdeglobals --group General --key ColorScheme", current => {
-            const config = Plasmoid.configuration;
-            const next = dark ? config.lightColorScheme : config.darkColorScheme;
-            if (!next || next === current) {
-                return;
-            }
-            if (current) {
-                if (dark) {
-                    config.darkColorScheme = current;
-                } else {
-                    config.lightColorScheme = current;
-                }
-            }
-            commands.query("plasma-apply-colorscheme " + Logic.shellQuote(next), null);
-        });
     }
 
     function hideFromMostUsed(id, hide) {
@@ -260,6 +251,10 @@ PlasmoidItem {
     function openItem(info) {
         if (info.source === "command") {
             return runTyped(info.mode, info.command);
+        }
+        if (info.source === "file") {
+            Qt.openUrlExternally(info.url);
+            return true;
         }
         if (info.source === "results") {
             const row = resultRow(info);
@@ -403,6 +398,7 @@ PlasmoidItem {
         readFavorites();
         readUsage();
         readRecentFiles();
+        readRecentApps();
         readPlaces();
     }
 
@@ -457,6 +453,18 @@ PlasmoidItem {
     }
 
     Kicker.RecentUsageModel {
+        id: recentAppsModel
+
+        shownItems: Kicker.RecentUsageModel.OnlyApps
+        ordering: Kicker.RecentUsageModel.Recent
+    }
+
+    ModelWatcher {
+        model: recentAppsModel
+        onChanged: launcher.readRecentApps()
+    }
+
+    Kicker.RecentUsageModel {
         id: recentFilesModel
 
         shownItems: Kicker.RecentUsageModel.OnlyDocs
@@ -488,13 +496,6 @@ PlasmoidItem {
 
     Sessions.SessionManagement {
         id: sessionManagement
-    }
-
-    NotificationManager.Settings {
-        id: notificationSettings
-
-        live: true
-        onSettingsChanged: launcher.readDoNotDisturb()
     }
 
     Kicker.ProcessRunner {

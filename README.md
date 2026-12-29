@@ -16,11 +16,10 @@ It starts from [FairyWren App Menu](https://gitlab.com/FreshDoctor/fairywren-app
 
 - **Search** (KRunner, through Milou) in groups: applications, files and folders, settings and actions, then the other runners. Apps that match by name come first, then those that match by keyword; the most used win ties. If any app matches by name, keyword-only matches just fill the group up to 5.
 - **Favorites** shared with the other launchers: drag to reorder, or drag an app onto them. The context menu does the same.
-- **Most used apps**, by frecency, without the favorites: from none to 10, in the settings.
+- **Above all the apps**: the most used (by frecency, without the favorites, 1 to 10), the favorites, or nothing. The menu can also open on the favorites alone.
 - **Pin to Task Manager** from an app's context menu, and unpin from there too. It works with any task manager in the same panel that takes launchers (Plasma's own, Fancy Tasks NG and the like), not just the ones Kicker knows.
-- **Folders**: your own list, plus the places you added to Dolphin.
-- **Quick actions**: any number, each with its text, icon and action (a built-in one or any command), in line with the session controls.
-- **Favorites and session bar** on the left or at the bottom.
+- **Column 1, always on the left**: the favorites and the folders (your own list, plus the places you added to Dolphin) at the top; Settings and the session controls at the bottom.
+- **Column 2, the categories**: All Apps, the app categories, and Favorite Apps, Recent Apps and Recent Files, which can each be hidden and go above or below the categories. Choosing one shows its apps (or files) in the list. The column can be collapsed to icons, or hidden.
 - **Position**: aligned with the launcher icon, or at the bottom center of the screen.
 - **Commands** in the search field, as in [AppGrid](https://github.com/xarbit/plasma6-applet-appgrid): `t:htop` runs htop in a terminal that stays open until Enter, `:kate notes.txt` runs a command without one. The terminal has to take `-e` as Konsole does; the default is Plasma's own, and another one can be set.
 - **Background opacity**, from 30% to 100%, with what is behind the menu blurred by KWin. The blur needs the small QML plugin in `plugin/`, which comes with the package; installed with kpackagetool6 alone, the menu is the same but unblurred.
@@ -56,7 +55,7 @@ Then right-click the launcher in the panel → **Show Alternatives…** → **Mo
 | Key | Action |
 | --- | --- |
 | Any character | Searches, wherever the focus is |
-| ↑ ↓, Page Up/Down | Move (← → too in the grid and in the bottom bar) |
+| ↑ ↓, Page Up/Down | Move (← → too in the grid) |
 | Tab, Shift+Tab | Next or previous column; next or previous group during a search |
 | F6, Shift+F6 | Next or previous column, during a search too |
 | Enter | Open |
@@ -66,9 +65,7 @@ Then right-click the launcher in the panel → **Show Alternatives…** → **Mo
 
 ## Notes
 
-- **Custom commands** run with `sh` from your home folder, in a systemd scope of their own when possible, so they survive a Plasma restart.
-- **Switch Theme** goes between a light and a dark color scheme, and saves the one it leaves, so schemes made by Matugen come back. To run Matugen itself, use a custom command.
-- **With a different number of quick actions and session controls**, both blocks take the space of the longer one, so the dividers and the first rows stay in line. This can be turned off.
+- **Commands** (the logo's, and those typed after `:`) run with `sh` from your home folder, in a systemd scope of their own when possible, so they survive a Plasma restart.
 
 ## Development
 

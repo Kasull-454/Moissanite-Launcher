@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:59+0100\n"
+"POT-Creation-Date: 2026-12-27 10:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,22 +18,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-msgid "Custom command"
-msgstr ""
-
 msgid "Settings"
 msgstr ""
 
-msgid "Screenshot"
+msgid "Favorite Apps"
 msgstr ""
 
-msgid "Do Not Disturb"
+msgid "Recent Apps"
 msgstr ""
 
-msgid "Switch Theme"
+msgid "Recent Files"
 msgstr ""
 
-msgid "Clipboard"
+msgid "App Categories"
 msgstr ""
 
 msgid "Lock"
@@ -69,10 +66,11 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-msgid "Quick Actions"
+msgid "Folders"
 msgstr ""
 
-msgid "Folders"
+msgctxt "How many apps a category has"
+msgid "%1 apps"
 msgstr ""
 
 msgid "Most used"
@@ -126,47 +124,23 @@ msgstr ""
 msgid "Search results"
 msgstr ""
 
+msgid "No favorites yet"
+msgstr ""
+
+msgid "No apps used recently"
+msgstr ""
+
+msgid "No files opened recently"
+msgstr ""
+
+msgid "Nothing here"
+msgstr ""
+
+msgid "Right-click an app, or drag it to the bar on the left."
+msgstr ""
+
 msgctxt "@info:status"
 msgid "No matches"
-msgstr ""
-
-msgid "These are the entries at the bottom of the second column. Leave the text empty to use the standard one. Commands run with sh, so pipes and && work."
-msgstr ""
-
-msgid "There are %1 quick actions and %2 session controls: with the same number of both, every action lines up with a control."
-msgstr ""
-
-msgid "Text"
-msgstr ""
-
-msgid "Action"
-msgstr ""
-
-msgid "Command, for example: konsole -e btop"
-msgstr ""
-
-msgid "Try"
-msgstr ""
-
-msgid "Runs the command now"
-msgstr ""
-
-msgid "Add Action"
-msgstr ""
-
-msgid "Restore Defaults"
-msgstr ""
-
-msgid "Line up with the session controls, when the bar is on the left"
-msgstr ""
-
-msgid "Light color scheme:"
-msgstr ""
-
-msgid "Dark color scheme:"
-msgstr ""
-
-msgid "\"Switch Theme\" goes from one to the other, and remembers the scheme in use when it leaves it. To do something else, like running Matugen, use a custom command."
 msgstr ""
 
 msgctxt "The home folder"
@@ -188,6 +162,9 @@ msgstr ""
 msgid "Add Folder…"
 msgstr ""
 
+msgid "Restore Defaults"
+msgstr ""
+
 msgid "Also show the places I added to Dolphin"
 msgstr ""
 
@@ -204,15 +181,6 @@ msgid "Aligned with the launcher icon"
 msgstr ""
 
 msgid "At the bottom center of the screen"
-msgstr ""
-
-msgid "Favorites and session bar:"
-msgstr ""
-
-msgid "On the left"
-msgstr ""
-
-msgid "At the bottom"
 msgstr ""
 
 msgid "Size:"
@@ -290,17 +258,32 @@ msgstr ""
 msgid "Contents"
 msgstr ""
 
-msgid "Most used apps:"
+msgid "Above all the apps:"
 msgstr ""
 
-msgctxt "No most used apps"
-msgid "None"
+msgid "The most used"
+msgstr ""
+
+msgid "The favorites"
+msgstr ""
+
+msgctxt "Nothing above all the apps"
+msgid "Nothing"
+msgstr ""
+
+msgid "Most used apps:"
 msgstr ""
 
 msgid "Show again the hidden app"
 msgid_plural "Show again the %1 hidden apps"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "When the menu opens:"
+msgstr ""
+
+msgid "Show only the favorites"
+msgstr ""
 
 msgid "Show apps as:"
 msgstr ""
@@ -311,7 +294,7 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
-msgid "Folders and actions column:"
+msgid "Categories column:"
 msgstr ""
 
 msgid "Shown"
@@ -321,6 +304,27 @@ msgid "Collapsed"
 msgstr ""
 
 msgid "Hidden"
+msgstr ""
+
+msgid "Show only on click"
+msgstr ""
+
+msgid "An entry of the column opens when you click it."
+msgstr ""
+
+msgid "Without it, an entry of the column opens as soon as the pointer rests on it (on hover)."
+msgstr ""
+
+msgid "In the column:"
+msgstr ""
+
+msgid "Move Up"
+msgstr ""
+
+msgid "Move Down"
+msgstr ""
+
+msgid "All Apps is always first. The others go above or below the app categories."
 msgstr ""
 
 msgid "Session controls:"
@@ -384,16 +388,7 @@ msgstr ""
 msgid "Edit Applications…"
 msgstr ""
 
-msgid "Move Left"
-msgstr ""
-
-msgid "Move Up"
-msgstr ""
-
-msgid "Move Right"
-msgstr ""
-
-msgid "Move Down"
+msgid "All Apps"
 msgstr ""
 
 msgid "Show in \"Most Used\""
@@ -442,6 +437,10 @@ msgstr ""
 
 msgctxt "Title of the list of folders"
 msgid "Folders"
+msgstr ""
+
+msgctxt "Title of the list of app categories"
+msgid "Categories"
 msgstr ""
 
 msgid "Expand Column"

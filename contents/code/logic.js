@@ -239,3 +239,33 @@ function inTerminal(terminal, shell, command, prompt) {
 function withoutTerminal(shell, command) {
     return commandShell(shell) + " -c " + shellQuote(command);
 }
+
+// Column 2: its own entries, and where the app categories go among them.
+// Saved as JSON, [{ id, shown }] in order; unknown ids are dropped, missing
+// ones are added at the end, shown. The categories can't be hidden.
+const CATEGORY_ENTRIES = ["favorites", "recentApps", "recentFiles", "categories"];
+
+function categoryEntries(json) {
+    let list;
+    try {
+        list = JSON.parse(json || "[]");
+    } catch (e) {
+        list = [];
+    }
+    const seen = {};
+    const entries = [];
+    for (const entry of Array.isArray(list) ? list : []) {
+        const id = entry && typeof entry === "object" ? String(entry.id) : "";
+        if (CATEGORY_ENTRIES.indexOf(id) < 0 || seen[id]) {
+            continue;
+        }
+        seen[id] = true;
+        entries.push({ id: id, shown: id === "categories" || entry.shown !== false });
+    }
+    for (const id of CATEGORY_ENTRIES) {
+        if (!seen[id]) {
+            entries.push({ id: id, shown: true });
+        }
+    }
+    return entries;
+}
